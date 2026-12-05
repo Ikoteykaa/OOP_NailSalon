@@ -4,6 +4,6 @@ namespace NailSalon
 {
     public interface IPedicurist
     {
-        void PerformPedicure(Pedicure pedicure);
+        public void PerformPedicure(Pedicure pedicure);
     }
 }

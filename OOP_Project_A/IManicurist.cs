@@ -4,6 +4,6 @@ namespace NailSalon
 {
     public interface IManicurist
     {
-        void PerformManicure(Manicure manicure);
+       public void PerformManicure(Manicure manicure);
     }
 }
