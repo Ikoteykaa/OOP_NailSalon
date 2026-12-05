@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using OOP_Project_A;
 
-namespace OOP_Project_A
+namespace NailSalon
 {
-    internal interface IPedicurist
+    public interface IPedicurist
     {
+        void PerformPedicure(Pedicure pedicure);
     }
 }
