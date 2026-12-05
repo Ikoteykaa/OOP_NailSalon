@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using OOP_Project_A;
+using NailSalon;
 
 namespace NailSalon
 {

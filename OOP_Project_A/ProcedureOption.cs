@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace OOP_Project_A
+namespace NailSalon
 {
-    internal class ProcedureOption
+    public class ProcedureOption
     {
     }
 }
