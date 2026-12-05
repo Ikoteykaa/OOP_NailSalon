@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace OOP_Project_A
+﻿namespace NailSalon
 {
-    internal class Qualification
+    public enum Qualification
     {
+        Junior,
+        Middle,
+        Senior,
+        Top
     }
 }
