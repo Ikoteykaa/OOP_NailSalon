@@ -6,14 +6,18 @@ namespace NailSalon
 {
     public class Administrator : Employee
     {
+        public override string Role
+        {
+            get { return "Адміністратор"; }
+        }
+
         public Administrator(string name, string phoneNumber, decimal baseSalary, DateTime hireDate) : base(name, phoneNumber, baseSalary, hireDate)
         {
-            throw new NotImplementedException();
         }
 
         public override decimal CalculateSalary()
         {
-            throw new NotImplementedException();
+            return BaseSalary;
         }
     }
 }
