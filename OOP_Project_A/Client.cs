@@ -9,17 +9,37 @@ namespace NailSalon
     {
         private int visitsCount;
         private double discountPercent;
+        public int VisitsCount
+        {
+            get { return visitsCount; }
+        }
+        public double DiscountPercent
+        {
+            get { return discountPercent; }
+        }
+        public override string Role
+        {
+            get { return "Клієнт"; }
+        }
         public Client(string name, string phoneNumber) : base(name, phoneNumber)
         {
-            throw new NotImplementedException();
+            visitsCount = 0;
+            discountPercent = 0.0;
         }
         public void AddVisit()
         {
-            throw new NotImplementedException();
+            visitsCount++;
+            discountPercent = GetDiscount();
         }
         public double GetDiscount()
         {
-            throw new NotImplementedException();
+            if (visitsCount >= 10) return 10;
+            if(visitsCount>=5) return 5;
+            return 0;
+        }
+        public override string GetInfo()
+        {
+            return $"{base.GetInfo()}, Візити: {visitsCount}, Знижка: {discountPercent}%";
         }
     }
 }
