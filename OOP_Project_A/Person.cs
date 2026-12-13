@@ -26,15 +26,18 @@ namespace NailSalon
             get { return phoneNumber; }
             set
             {
-                if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Номер телефону не може бути порожнім.");
-                    int digits = 0;
-                    foreach (var item in value)
-                        if (char.IsDigit(item)) digits++;
-                        if (digits < 10)
-                            throw new ArgumentException("Номер телефону має містити щонайменше 10 цифр.");
-                        phoneNumber = value.Trim();
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new ArgumentException("Номер телефону не може бути порожнім.");
+                int digits = 0;
+                foreach (char c in value)
+                    if (char.IsDigit(c)) digits++;
+                if (digits < 10)
+                    throw new ArgumentException("Номер телефону має містити щонайменше 10 цифр.");
+                phoneNumber = value.Trim();
             }
         }
+
+
         public abstract string Role { get; }
 
 
