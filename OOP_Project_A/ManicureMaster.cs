@@ -6,19 +6,26 @@ namespace NailSalon
 {
     public class ManicureMaster : Master, IManicurist
     {
+        public override string Role
+        {
+            get { return "Майстер манікюру"; }
+        }
+
         public ManicureMaster(string name, string phoneNumber, decimal baseSalary, DateTime hireDate, Qualification qualification)
             : base(name, phoneNumber, baseSalary, hireDate, qualification)
         {
-            throw new NotImplementedException();
+
         }
 
         public override bool CanPerform(Procedure procedure)
         {
-            throw new NotImplementedException();
+            return procedure is Manicure || procedure is NailExtension;
         }
         public void PerformManicure(Manicure manicure)
         {
-            throw new NotImplementedException();
+            if (manicure == null)
+                throw new ArgumentNullException(nameof(manicure));
+            AddRevenue(manicure.CalculatePrice(this));
         }
     }
 }
