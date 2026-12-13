@@ -13,6 +13,7 @@ namespace NailSalon
 
         public Administrator(string name, string phoneNumber, decimal baseSalary, DateTime hireDate) : base(name, phoneNumber, baseSalary, hireDate)
         {
+ 
         }
 
         public override decimal CalculateSalary()
