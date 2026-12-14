@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NailSalon;
 
@@ -7,86 +8,73 @@ namespace TestProject
     [TestClass]
     public class ProcedureTests
     {
-        private ManicureMaster CreateMaster(Qualification qualification)
+        [TestMethod]
+        public void CalculatePrice_MiddleMaster_ReturnsBasePrice()
         {
-            return new ManicureMaster("Olha", "+380671112233", 10000m, new DateTime(2024, 3, 1), qualification);
+            // Procedure абстрактний, тому тестуємо через нащадка Manicure
+            Procedure procedure = new Manicure("Hygienic manicure", 350m, 45, false);
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Middle);
+
+            Assert.AreEqual(350m, procedure.CalculatePrice(master));
         }
 
         [TestMethod]
-        public void CalculatePrice_ManicureMiddleMaster_ReturnsBasePrice()
+        public void CalculatePrice_TopMaster_ReturnsBasePriceTimes1_5()
         {
-            Manicure manicure = new Manicure("Hygienic manicure", 350m, 45, false);
+            Procedure procedure = new Manicure("Hygienic manicure", 350m, 45, false);
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Top);
 
-            decimal price = manicure.CalculatePrice(CreateMaster(Qualification.Middle));
-
-            Assert.AreEqual(350m, price);
+            Assert.AreEqual(525m, procedure.CalculatePrice(master));
         }
 
         [TestMethod]
-        public void CalculatePrice_ManicureTopMaster_ReturnsBasePriceTimes1_5()
+        public void CalculatePrice_WithCoating_ReturnsBasePlusOption()
         {
-            Manicure manicure = new Manicure("Hygienic manicure", 350m, 45, false);
+            Procedure procedure = new Manicure("Hygienic manicure", 350m, 45, false);
+            procedure.AddOption("Gel polish coating", 300m, 40, 1);
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Middle);
 
-            decimal price = manicure.CalculatePrice(CreateMaster(Qualification.Top));
-
-            Assert.AreEqual(525m, price);
-        }
-
-        [TestMethod]
-        public void CalculatePrice_ManicureWithCoating_ReturnsBasePlusOption()
-        {
-            Manicure manicure = new Manicure("Hygienic manicure", 350m, 45, false);
-            manicure.AddOption("Gel polish coating", 300m, 40, 1);
-
-            decimal price = manicure.CalculatePrice(CreateMaster(Qualification.Middle));
-
-            Assert.AreEqual(650m, price);
+            Assert.AreEqual(650m, procedure.CalculatePrice(master));
         }
 
         [TestMethod]
         public void CalculatePrice_CoatingAndDesignTopMaster_Returns1065()
         {
-            Manicure manicure = new Manicure("Hygienic manicure", 350m, 45, false);
-            manicure.AddOption("Gel polish coating", 300m, 40, 1);
-            manicure.AddOption("Nail design", 30m, 5, 2);
+            Procedure procedure = new Manicure("Hygienic manicure", 350m, 45, false);
+            procedure.AddOption("Gel polish coating", 300m, 40, 1);
+            procedure.AddOption("Nail design", 30m, 5, 2);
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Top);
 
-            decimal price = manicure.CalculatePrice(CreateMaster(Qualification.Top));
-
-            Assert.AreEqual(1065m, price);
+            Assert.AreEqual(1065m, procedure.CalculatePrice(master));
         }
 
         [TestMethod]
         public void GetTotalDuration_WithOption_ReturnsBasePlusOptionTime()
         {
-            Manicure manicure = new Manicure("Hygienic manicure", 350m, 45, false);
-            manicure.AddOption("Gel polish coating", 300m, 40, 1);
+            Procedure procedure = new Manicure("Hygienic manicure", 350m, 45, false);
+            procedure.AddOption("Gel polish coating", 300m, 40, 1);
 
-            int duration = manicure.GetTotalDuration();
-
-            Assert.AreEqual(85, duration);
+            Assert.AreEqual(85, procedure.GetTotalDuration());
         }
 
         [TestMethod]
-        public void GetTotalPrice_DesignForTwoNails_ReturnsPriceTimesQuantity()
+        public void Constructor_ZeroDuration_ThrowsArgumentException()
         {
-            ProcedureOption option = new ProcedureOption("Nail design", 30m, 5, 2);
-
-            decimal price = option.GetTotalPrice();
-
-            Assert.AreEqual(60m, price);
+            Assert.Throws<ArgumentException>(() => new Manicure("Hygienic manicure", 350m, 0, false));
         }
 
         [TestMethod]
-        public void Constructor_NegativeBasePrice_ThrowsArgumentException()
+        public void Clone_AddOptionToCopy_OriginalUnchanged()
         {
-            try
-            {
-                new Pedicure("Pedicure", -100m, 60, false);
-                Assert.Fail("Expected ArgumentException");
-            }
-            catch (ArgumentException)
-            {
-            }
+            // ICloneable: копія має власний список опцій
+            Procedure original = new Manicure("Hygienic manicure", 350m, 45, false);
+
+            Procedure copy = (Procedure)original.Clone();
+            copy.AddOption("Gel polish coating", 300m, 40, 1);
+
+            Assert.AreEqual(0, original.Options.Count);
+            Assert.AreEqual(1, copy.Options.Count);
+            Assert.AreNotSame(original, copy);
         }
     }
 }

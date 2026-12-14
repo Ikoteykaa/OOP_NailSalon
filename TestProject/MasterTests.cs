@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NailSalon;
@@ -8,12 +8,11 @@ namespace TestProject
     [TestClass]
     public class MasterTests
     {
-        private readonly DateTime hireDate = new DateTime(2024, 3, 1);
-
         [TestMethod]
         public void GetPriceCoefficient_Junior_Returns0_8()
         {
-            ManicureMaster master = new ManicureMaster("Olha", "+380671112233", 10000m, hireDate, Qualification.Junior);
+            // Master абстрактний, тому тестуємо через нащадка ManicureMaster
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Junior);
 
             Assert.AreEqual(0.8, master.GetPriceCoefficient(), 0.0001);
         }
@@ -21,72 +20,61 @@ namespace TestProject
         [TestMethod]
         public void GetPriceCoefficient_Top_Returns1_5()
         {
-            ManicureMaster master = new ManicureMaster("Olha", "+380671112233", 10000m, hireDate, Qualification.Top);
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Top);
 
             Assert.AreEqual(1.5, master.GetPriceCoefficient(), 0.0001);
         }
 
         [TestMethod]
-        public void CanPerform_ManicureMasterAndPedicure_ReturnsFalse()
+        public void CalculateSalary_WithRevenue_ReturnsBasePlusPercent()
         {
-            ManicureMaster master = new ManicureMaster("Olha", "+380671112233", 10000m, hireDate, Qualification.Middle);
-            Pedicure pedicure = new Pedicure("Pedicure", 450m, 60, false);
-
-            Assert.IsFalse(master.CanPerform(pedicure));
-        }
-
-        [TestMethod]
-        public void CanPerform_UniversalMasterAndPedicure_ReturnsTrue()
-        {
-            UniversalMaster master = new UniversalMaster("Iryna", "+380501112233", 12000m, hireDate, Qualification.Senior);
-            Pedicure pedicure = new Pedicure("Pedicure", 450m, 60, false);
-
-            Assert.IsTrue(master.CanPerform(pedicure));
-        }
-
-        [TestMethod]
-        public void CalculateSalary_MasterWithRevenue_ReturnsBasePlusPercent()
-        {
-            ManicureMaster master = new ManicureMaster("Olha", "+380671112233", 10000m, hireDate, Qualification.Middle);
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Middle);
             master.AddRevenue(5000m);
 
-            decimal salary = master.CalculateSalary();
-
-            Assert.AreEqual(12000m, salary);
+            Assert.AreEqual(12000m, master.CalculateSalary());
         }
 
         [TestMethod]
-        public void CalculateSalary_Administrator_ReturnsBaseSalary()
+        public void AddRevenue_Negative_ThrowsArgumentException()
         {
-            Administrator admin = new Administrator("Kateryna", "+380661234567", 15000m, hireDate);
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Middle);
 
-            decimal salary = admin.CalculateSalary();
-
-            Assert.AreEqual(15000m, salary);
+            Assert.Throws<ArgumentException>(() => master.AddRevenue(-100m));
         }
 
         [TestMethod]
-        public void IsWorking_WorkDayWithinHours_ReturnsTrue()
+        public void CompareTo_TopWithJunior_ReturnsPositive()
         {
-            WorkSchedule schedule = new WorkSchedule();
-            schedule.SetWorkDays(new List<DayOfWeek> { DayOfWeek.Monday, DayOfWeek.Thursday });
-            schedule.SetHours(new TimeSpan(9, 0, 0), new TimeSpan(18, 0, 0));
+            // IComparable<Master>
+            Master top = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Top);
+            Master junior = new PedicureMaster("Марія", "0672223344", 9000m, new DateTime(2024, 3, 1), Qualification.Junior);
 
-            bool result = schedule.IsWorking(new DateTime(2026, 12, 10, 12, 0, 0));
-
-            Assert.IsTrue(result);
+            Assert.IsTrue(top.CompareTo(junior) > 0);
         }
 
         [TestMethod]
-        public void IsWorking_DayOff_ReturnsFalse()
+        public void Sort_ListOfMasters_SortsByQualification()
         {
-            WorkSchedule schedule = new WorkSchedule();
-            schedule.SetWorkDays(new List<DayOfWeek> { DayOfWeek.Monday, DayOfWeek.Thursday });
-            schedule.SetHours(new TimeSpan(9, 0, 0), new TimeSpan(18, 0, 0));
+            List<Master> masters = new List<Master>
+            {
+                new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Top),
+                new PedicureMaster("Марія", "0672223344", 9000m, new DateTime(2024, 3, 1), Qualification.Junior),
+                new UniversalMaster("Ірина", "0501112233", 12000m, new DateTime(2024, 3, 1), Qualification.Senior)
+            };
 
-            bool result = schedule.IsWorking(new DateTime(2026, 12, 12, 12, 0, 0));
+            masters.Sort();
 
-            Assert.IsFalse(result);
+            Assert.AreEqual(Qualification.Junior, masters[0].Qualification);
+            Assert.AreEqual(Qualification.Top, masters[2].Qualification);
+        }
+
+        [TestMethod]
+        public void Schedule_IsCreatedInsideMaster()
+        {
+            // Композиція: графік створюється в конструкторі майстра
+            Master master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Middle);
+
+            Assert.IsNotNull(master.Schedule);
         }
     }
 }

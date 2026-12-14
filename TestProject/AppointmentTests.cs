@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NailSalon;
 
@@ -9,8 +10,8 @@ namespace TestProject
     {
         private Appointment CreateAppointment(DateTime start)
         {
-            Client client = new Client("Anna", "+380931234567");
-            ManicureMaster master = new ManicureMaster("Olha", "+380671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Middle);
+            Client client = new Client("Анна", "0931234567");
+            ManicureMaster master = new ManicureMaster("Ольга", "0671112233", 10000m, new DateTime(2024, 3, 1), Qualification.Middle);
             return new Appointment(1, client, master, start);
         }
 
@@ -20,9 +21,7 @@ namespace TestProject
             Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
             appointment.AddProcedure(new Manicure("Hygienic manicure", 350m, 45, false));
 
-            decimal price = appointment.GetTotalPrice();
-
-            Assert.AreEqual(350m, price);
+            Assert.AreEqual(350m, appointment.GetTotalPrice());
         }
 
         [TestMethod]
@@ -30,21 +29,16 @@ namespace TestProject
         {
             Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
 
-            decimal price = appointment.GetTotalPrice();
-
-            Assert.AreEqual(0m, price);
+            Assert.AreEqual(0m, appointment.GetTotalPrice());
         }
 
         [TestMethod]
         public void GetEndTime_Manicure45Minutes_ReturnsStartPlus45()
         {
-            DateTime start = new DateTime(2026, 12, 10, 10, 0, 0);
-            Appointment appointment = CreateAppointment(start);
+            Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
             appointment.AddProcedure(new Manicure("Hygienic manicure", 350m, 45, false));
 
-            DateTime end = appointment.GetEndTime();
-
-            Assert.AreEqual(new DateTime(2026, 12, 10, 10, 45, 0), end);
+            Assert.AreEqual(new DateTime(2026, 12, 10, 10, 45, 0), appointment.GetEndTime());
         }
 
         [TestMethod]
@@ -55,9 +49,7 @@ namespace TestProject
             Appointment second = CreateAppointment(new DateTime(2026, 12, 10, 10, 30, 0));
             second.AddProcedure(new Manicure("Hygienic manicure", 350m, 45, false));
 
-            bool result = first.OverlapsWith(second);
-
-            Assert.IsTrue(result);
+            Assert.IsTrue(first.OverlapsWith(second));
         }
 
         [TestMethod]
@@ -68,9 +60,7 @@ namespace TestProject
             Appointment second = CreateAppointment(new DateTime(2026, 12, 10, 11, 0, 0));
             second.AddProcedure(new Manicure("Hygienic manicure", 350m, 45, false));
 
-            bool result = first.OverlapsWith(second);
-
-            Assert.IsFalse(result);
+            Assert.IsFalse(first.OverlapsWith(second));
         }
 
         [TestMethod]
@@ -78,14 +68,52 @@ namespace TestProject
         {
             Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
 
-            try
-            {
-                appointment.AddProcedure(null);
-                Assert.Fail("Expected ArgumentNullException");
-            }
-            catch (ArgumentNullException)
-            {
-            }
+            Assert.Throws<ArgumentNullException>(() => appointment.AddProcedure(null!));
+        }
+
+        [TestMethod]
+        public void AddProcedure_MasterCannotPerform_ThrowsInvalidOperationException()
+        {
+            Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
+
+            Assert.Throws<InvalidOperationException>(() => appointment.AddProcedure(new Pedicure("Pedicure", 450m, 60, false)));
+        }
+
+        [TestMethod]
+        public void AddProcedure_AddsCopyNotOriginal()
+        {
+            Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
+            Manicure fromPriceList = new Manicure("Hygienic manicure", 350m, 45, false);
+
+            Procedure added = appointment.AddProcedure(fromPriceList);
+            added.AddOption("Gel polish coating", 300m, 40, 1);
+
+            Assert.AreNotSame(fromPriceList, added);
+            Assert.AreEqual(0, fromPriceList.Options.Count);
+            Assert.AreEqual(650m, appointment.GetTotalPrice());
+        }
+
+        [TestMethod]
+        public void Complete_AddsVisitToClientAndRevenueToMaster()
+        {
+            Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
+            appointment.AddProcedure(new Manicure("Hygienic manicure", 350m, 45, false));
+
+            appointment.Complete();
+
+            Assert.AreEqual(AppointmentStatus.Completed, appointment.Status);
+            Assert.AreEqual(1, appointment.Client.VisitsCount);
+            Assert.AreEqual(350m, appointment.Master.Revenue);
+        }
+
+        [TestMethod]
+        public void Cancel_CompletedAppointment_ThrowsInvalidOperationException()
+        {
+            Appointment appointment = CreateAppointment(new DateTime(2026, 12, 10, 10, 0, 0));
+            appointment.AddProcedure(new Manicure("Hygienic manicure", 350m, 45, false));
+            appointment.Complete();
+
+            Assert.Throws<InvalidOperationException>(() => appointment.Cancel());
         }
     }
 }
