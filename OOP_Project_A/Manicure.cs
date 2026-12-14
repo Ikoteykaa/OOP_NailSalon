@@ -1,19 +1,35 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace NailSalon
 {
-    public class Manicure:Procedure
+    public class Manicure : Procedure
     {
-        private bool IsHardWare;
-        public Manicure(string name, decimal basePrice, int durationMinutes, bool isFull) : base(name, basePrice, durationMinutes)
+        public const decimal HardwareSurcharge = 50m;
+
+        private bool isHardware;
+
+        public bool IsHardware
         {
-            throw new NotImplementedException();
+            get { return isHardware; }
         }
+
+        public override string Category
+        {
+            get { return "Манікюр"; }
+        }
+
+        public Manicure(string name, decimal basePrice, int durationMinutes, bool isHardware)
+            : base(name, basePrice, durationMinutes)
+        {
+            this.isHardware = isHardware;
+        }
+
         public override decimal CalculatePrice(Master master)
         {
-            throw new NotImplementedException();
+            decimal price = BasePrice;
+            if (isHardware)
+                price += HardwareSurcharge;
+            return ApplyMasterCoefficient(price, master);
         }
     }
 }
